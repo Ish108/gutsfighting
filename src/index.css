@@ -1,0 +1,737 @@
+@import 'tailwindcss';
+@import './styles/fonts.css';
+@import './styles/tokens.css';
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: var(--line);
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: clip;
+    transition: background-color 260ms var(--ease-out), color 260ms var(--ease-out);
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: #f4f1ea;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile static canvas grain (pre-baked 128px monochrome WebP tile — zero feTurbulence repaint) */
+.canvas-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url('/images/grain.webp');
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* Container rhythm — equal edges across 375px–1440px+ */
+.guts-wrap {
+  width: 100%;
+  max-width: 1380px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 3.6vw, 48px);
+}
+
+/* Architectural hairline divider */
+.hairline-t {
+  border-top: 1px solid var(--line);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--line);
+}
+
+.hairline-all {
+  border: 1px solid var(--line);
+}
+
+/* Editorial buttons — strictly composited transforms & color transitions */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  background-color: var(--ink);
+  color: var(--bg);
+  border: 1px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  background-color: var(--accent);
+  color: #f4f1ea;
+  border: 1px solid var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 180ms ease, border-color 180ms ease;
+}
+
+.btn-accent:active {
+  transform: scale(0.97);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  background-color: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #f4f1ea;
+  }
+
+  .btn-accent:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--ink);
+    background-color: var(--surface);
+  }
+
+  .photo-frame-zoom img {
+    transition: transform 480ms var(--ease-out);
+  }
+
+  .photo-frame-zoom:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* Hero initial entrance (plays once on mount, never leaves content invisible under reduced motion) */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-enter {
+  animation: heroRise 620ms var(--ease-out) both;
+}
+
+.hero-enter-delay-1 {
+  animation: heroRise 660ms var(--ease-out) 80ms both;
+}
+
+.hero-enter-delay-2 {
+  animation: heroRise 700ms var(--ease-out) 150ms both;
+}
+
+/* Editorial clip-path reveal for framed photography */
+.reveal-frame {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 780ms var(--ease-in-out), opacity 520ms var(--ease-out);
+}
+
+.reveal-frame[data-visible='false'] {
+  clip-path: inset(0 0 12% 0);
+  opacity: 0.01;
+}
+
+/* Custom range slider for Trial Drawer */
+.guts-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: var(--line-strong);
+  outline: none;
+  cursor: pointer;
+}
+
+.guts-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out);
+}
+
+.guts-range::-webkit-slider-thumb:active {
+  transform: scale(1.15);
+}
+
+.guts-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  cursor: pointer;
+}
+
+/* Heartbeat pulse indicator */
+@keyframes bpmPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.bpm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  animation: bpmPulse 1.4s ease-in-out infinite;
+}
+
+/* Smooth GPU photo crossfade when switching archival frames */
+@keyframes frameSwap {
+  from {
+    opacity: 0.45;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hero-frame-swap {
+  animation: frameSwap 360ms var(--ease-out) both;
+}
+
+/* Live Web Audio micro-equalizer bars (strictly GPU scaleY) */
+@keyframes eqPulse {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  width: 2px;
+  height: 11px;
+  background-color: #f4f1ea;
+  transform-origin: bottom;
+  animation: eqPulse 760ms ease-in-out infinite;
+}
+
+.eq-1 {
+  animation-duration: 640ms;
+}
+.eq-2 {
+  animation-duration: 820ms;
+  animation-delay: 120ms;
+}
+.eq-3 {
+  animation-duration: 580ms;
+  animation-delay: 240ms;
+}
+.eq-4 {
+  animation-duration: 740ms;
+  animation-delay: 80ms;
+}
+
+/* =====================================================================
+   GUTS DARKROOM FADING-HOVER TRAIL WALL (Asymmetric GPU Transitions)
+   Ignites in 80ms on pointer enter -> fades out slowly over 1.65s on exit
+   ===================================================================== */
+.guts-reel-scroller {
+  scrollbar-width: none;
+}
+
+.guts-reel-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.guts-reel-card {
+  position: relative;
+  border-radius: 3px;
+  background-color: #161413;
+  transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guts-reel-frame-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background-color: #9e1f2c;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guts-reel-media {
+  opacity: 0.42;
+  transform: scale(1);
+  transition:
+    opacity 1550ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guts-reel-caption {
+  color: rgba(244, 241, 234, 0.74);
+  transition: color 1550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guts-reel-card:hover {
+    transform: translate3d(0, -2px, 0);
+    transition-duration: 110ms;
+  }
+
+  .guts-reel-card:hover .guts-reel-frame-glow {
+    opacity: 1;
+    transition-duration: 80ms;
+  }
+
+  .guts-reel-card:hover .guts-reel-media {
+    opacity: 1;
+    transform: scale(1.035);
+    transition-duration: 110ms;
+  }
+
+  .guts-reel-card:hover .guts-reel-caption {
+    color: #f4f1ea;
+    transition-duration: 90ms;
+  }
+}
+
+.guts-reel-card:focus-visible .guts-reel-frame-glow {
+  opacity: 1;
+  transition-duration: 90ms;
+}
+
+.guts-reel-card:focus-visible .guts-reel-media {
+  opacity: 1;
+  transition-duration: 110ms;
+}
+
+.guts-reel-card:focus-visible .guts-reel-caption {
+  color: #f4f1ea;
+  transition-duration: 90ms;
+}
+
+/* Drawer & modal transitions */
+.drawer-panel {
+  transition: transform 340ms var(--ease-drawer);
+}
+
+.scrim-fade {
+  transition: opacity 240ms var(--ease-out);
+}
+
+/* =====================================================================
+   AWWWARDS KINETIC PHYSICS: Velocity Skew, 3D Flip Fight Cards & ASCII X-Ray
+   ===================================================================== */
+[data-velocity-skew] {
+  transform: skewY(var(--scroll-skew, 0deg));
+  will-change: transform;
+}
+
+.guts-reel-velocity-grid {
+  transform: skewX(var(--reel-skew, 0deg));
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* 3D Tale-of-the-Tape Fight Cards */
+.fight-card-3d {
+  perspective: 1300px;
+}
+
+.fight-card-tilt {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.fight-card-flip-stage {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fight-card-flip-stage[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.fight-card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.fight-card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+
+/* Hover ASCII X-Ray Aperture Lens */
+.ascii-xray-layer {
+  clip-path: circle(var(--xray-r, 0px) at var(--xray-x, 50%) var(--xray-y, 50%));
+  transition: clip-path 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path;
+}
+
+.ascii-xray-ring {
+  left: var(--xray-x, 50%);
+  top: var(--xray-y, 50%);
+  opacity: var(--xray-o, 0);
+  transform: translate3d(-50%, -50%, 0);
+  transition: opacity 200ms ease;
+  will-change: transform, opacity;
+}
+
+/* =====================================================================
+   INTERACTIVE 3D METALLIC HOLOGRAPHIC FOIL CARD (Strict 60fps GPU Layers)
+   ===================================================================== */
+.guts-foil-scene {
+  perspective: 1400px;
+}
+
+.guts-foil-tilt {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--foil-rx, 0deg)) rotateY(var(--foil-ry, 0deg));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.guts-foil-flipper {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guts-foil-flipper[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.guts-foil-face {
+  position: relative;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+.guts-foil-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  transform: rotateY(180deg);
+  transform-style: preserve-3d;
+}
+
+/* Holographic metallic rainbow-brass prism layer — reacts to cursor position */
+.guts-foil-holo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--foil-o, 0.28);
+  background-image:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(
+      var(--foil-angle, 125deg),
+      transparent 12%,
+      rgba(176, 141, 87, 0.48) 32%,
+      rgba(244, 232, 198, 0.65) 45%,
+      rgba(184, 41, 41, 0.42) 56%,
+      rgba(198, 178, 140, 0.52) 68%,
+      transparent 86%
+    );
+  background-size: 100% 100%, 240% 240%;
+  background-position: 0 0, var(--foil-bg-x, 50%) var(--foil-bg-y, 50%);
+  mix-blend-mode: color-dodge;
+  transition: opacity 280ms ease;
+  will-change: background-position, opacity;
+}
+
+/* Specular overhead ring-light glare following the pointer */
+.guts-foil-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--foil-o, 0.18);
+  background: radial-gradient(
+    circle 260px at var(--foil-x, 50%) var(--foil-y, 50%),
+    rgba(255, 248, 234, 0.34),
+    rgba(176, 141, 87, 0.14) 40%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 260ms ease;
+}
+
+/* Subtle metallic engraved sheen text */
+.guts-foil-emboss {
+  background: linear-gradient(
+    120deg,
+    #d6bc8b 0%,
+    #fbf5e6 38%,
+    #b08d57 62%,
+    #f2e3c0 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Native mobile helpers (safe-area, tactile press, snap filmstrips, impact ring) */
+.pb-safe {
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-press {
+  transition: transform 120ms var(--ease-out);
+}
+
+.mobile-press:active {
+  transform: scale(0.97);
+}
+
+@keyframes mobile-impact-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.45);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+.impact-shockwave {
+  animation: mobile-impact-ring 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Mobile-only bottom-anchored spring sheet; desktop (>= 768px) stays right-edge drawer */
+@media (max-width: 767px) {
+  .drawer-panel-sheet {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: auto !important;
+    max-height: 92dvh !important;
+    max-width: 100% !important;
+    border-left: none !important;
+    border-top: 1px solid var(--line-strong) !important;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+    transition: transform 420ms var(--ease-drawer);
+  }
+
+  .drawer-panel-sheet[data-dragging='true'] {
+    transition: none !important;
+  }
+
+  .drawer-panel-sheet[data-open='false'] {
+    transform: translate3d(0, 105%, 0) !important;
+  }
+
+  .drawer-panel-sheet[data-open='true'] {
+    transform: translate3d(0, var(--sheet-drag-y, 0px), 0) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .drawer-panel-sheet[data-open='false'] {
+    transform: translate3d(100%, 0, 0);
+  }
+
+  .drawer-panel-sheet[data-open='true'] {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .impact-shockwave {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  [data-velocity-skew],
+  .guts-reel-velocity-grid,
+  .fight-card-tilt,
+  .guts-foil-tilt {
+    transform: none !important;
+  }
+
+  .hero-enter,
+  .hero-enter-delay-1,
+  .hero-enter-delay-2,
+  .hero-frame-swap,
+  .eq-bar,
+  .bpm-dot {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .reveal-frame,
+  .reveal-frame[data-visible='false'] {
+    clip-path: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+
+  .drawer-panel,
+  .scrim-fade,
+  .photo-frame-zoom img,
+  .guts-reel-card,
+  .guts-reel-frame-glow,
+  .guts-reel-media,
+  .guts-reel-caption {
+    transition-duration: 120ms !important;
+  }
+
+  .guts-reel-media {
+    opacity: 0.9 !important;
+  }
+}
+
