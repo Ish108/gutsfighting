@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
-const ChampaGaliMapSection = lazy(() =>
-  import('./ChampaGaliMapSection').then((m) => ({
-    default: m.ChampaGaliMapSection,
+const GamifiedLocationMapSection = lazy(() =>
+  import('./GamifiedLocationMap').then((m) => ({
+    default: m.GamifiedLocationMapSection,
   })),
 );
 
@@ -86,7 +86,7 @@ export function LazyMapSlot({ forceMount = false }: LazyMapSlotProps) {
         />
       }
     >
-      <ChampaGaliMapSection />
+      <GamifiedLocationMapSection />
     </Suspense>
   );
 }
