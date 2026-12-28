@@ -6,6 +6,7 @@ import { useIstClock } from './hooks/useIstClock';
 import { gymAudioEngine } from './utils/gymAudioEngine';
 import { TopHud } from './components/TopHud';
 import { EditorialCursor } from './components/EditorialCursor';
+import { AsciiBootLoader } from './components/AsciiLoader';
 import { GutsEliasHero } from './components/GutsEliasHero';
 import { ManifestoSection } from './components/ManifestoSection';
 import { MeasuredSection } from './components/MeasuredSection';
@@ -50,6 +51,13 @@ export function App() {
 
   const istTime = useIstClock();
 
+  const [bootActive, setBootActive] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  const [bootMounted, setBootMounted] = useState(bootActive);
+  const [heroReady, setHeroReady] = useState(!bootActive);
+
   const [hudVisible, setHudVisible] = useState(false);
   const [activeChapterId, setActiveChapterId] = useState('hero');
   const [soundOn, setSoundOn] = useState(false);
@@ -89,6 +97,14 @@ export function App() {
     };
   }, []);
 
+  const handleBootComplete = useCallback(() => {
+    setBootActive(false);
+    setHeroReady(true);
+    window.setTimeout(() => {
+      setBootMounted(false);
+    }, 280);
+  }, []);
+
   const handleToggleSound = useCallback(() => {
     const next = gymAudioEngine.toggle();
     setSoundOn(next);
@@ -123,6 +139,10 @@ export function App() {
       <div className="canvas-grain" aria-hidden="true" />
       <EditorialCursor />
 
+      {bootMounted && (
+        <AsciiBootLoader visible={bootActive} onComplete={handleBootComplete} />
+      )}
+
       <TopHud
         visible={hudVisible}
         bpmRef={bpmRef}
@@ -154,7 +174,7 @@ export function App() {
         <div ref={heroWrapRef}>
           <GutsEliasHero
             istTime={istTime}
-            ready
+            ready={heroReady}
             onOpenTrial={() => handleOpenTrial()}
             onNavigate={(selector) => handleJumpChapter(selector)}
           />

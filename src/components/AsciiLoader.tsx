@@ -223,14 +223,20 @@ export function AsciiCanvasArt({
 interface AsciiBootLoaderProps {
   visible: boolean;
   onComplete: () => void;
+  /** Offset from top so the site header always stays visible first */
+  topOffsetClass?: string;
 }
 
 /**
- * Full-screen Guts ASCII Art initial boot loader.
- * Holds cleanly while fonts & hero portrait resolve, drives progress via refs (zero setState in rAF),
- * and sweeps away smoothly to reveal the Elias Hero.
+ * Below-header Guts ASCII Art intro & reload curtain.
+ * Positioned below the header so navigation and brand identity are always painted first,
+ * drives progress via refs (zero setState in rAF), and fades away smoothly to reveal the Hero.
  */
-export function AsciiBootLoader({ visible, onComplete }: AsciiBootLoaderProps) {
+export function AsciiBootLoader({
+  visible,
+  onComplete,
+  topOffsetClass = 'top-[84px]',
+}: AsciiBootLoaderProps) {
   const progressRef = useRef(0);
   const pctLabelRef = useRef<HTMLSpanElement | null>(null);
   const barFillRef = useRef<HTMLDivElement | null>(null);
@@ -251,8 +257,8 @@ export function AsciiBootLoader({ visible, onComplete }: AsciiBootLoaderProps) {
     let fontsDone = false;
     let rafId = 0;
     const start = performance.now();
-    const minDurationMs = 360;
-    const maxDurationMs = 620;
+    const minDurationMs = 750;
+    const maxDurationMs = 1150;
 
     if (document.fonts && document.fonts.ready) {
       void document.fonts.ready.then(() => {
@@ -263,12 +269,12 @@ export function AsciiBootLoader({ visible, onComplete }: AsciiBootLoaderProps) {
     }
 
     const step = (now: number) => {
-      const elapsed = now - start;
-      const rawT = Math.min(1, elapsed / minDurationMs);
-      // Ease-out cubic up to 92% while waiting for fonts, then lock cleanly to 100%
+      const elapsed = Math.max(0, now - start);
+      const rawT = Math.max(0, Math.min(1, elapsed / minDurationMs));
+      // Ease-out cubic up to 96% while waiting for fonts, then lock cleanly to 100%
       const eased = 1 - Math.pow(1 - rawT, 3);
       const ready = (fontsDone && elapsed >= minDurationMs) || elapsed >= maxDurationMs;
-      const pct = ready ? 1 : Math.min(0.96, eased * 0.96);
+      const pct = ready ? 1 : Math.max(0, Math.min(0.96, eased * 0.96));
 
       progressRef.current = pct;
 
@@ -308,10 +314,14 @@ export function AsciiBootLoader({ visible, onComplete }: AsciiBootLoaderProps) {
       role="status"
       aria-live="polite"
       aria-label="Loading Guts Boxing and MMA"
-      className={`fixed inset-0 z-[70] flex flex-col justify-between p-5 sm:p-8 md:p-12 transition-opacity duration-250 ease-out ${
+      className={`fixed inset-x-0 bottom-0 ${topOffsetClass} z-[65] flex flex-col justify-between p-5 sm:p-8 md:p-10 border-t transition-opacity duration-250 ease-out ${
         visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       }`}
-      style={{ backgroundColor: '#0E0D0C', color: '#F4F1EA' }}
+      style={{
+        backgroundColor: '#0E0D0C',
+        color: '#F4F1EA',
+        borderColor: 'rgba(244, 241, 234, 0.12)',
+      }}
     >
       {/* Top Architectural Telemetry Strip */}
       <div
