@@ -32,7 +32,7 @@ export function AsciiCanvasArt({
     if (!ctx) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const cellW = compact ? 3.8 : 5.6;
     const cellH = compact ? 6.2 : 9.2;
@@ -65,7 +65,7 @@ export function AsciiCanvasArt({
     const frameInterval = 1000 / 16;
 
     const renderFrame = (now: number) => {
-      const elapsedSec = (now - startTime) / 1000;
+      const elapsedSec = Math.max(0, (now - startTime) / 1000);
       const tick = Math.floor(elapsedSec * 8);
 
       // Reveal progress 0..1 (two hands draw inward from outer edges to center fingertip spark)
@@ -235,7 +235,7 @@ interface AsciiBootLoaderProps {
 export function AsciiBootLoader({
   visible,
   onComplete,
-  topOffsetClass = 'top-[84px]',
+  topOffsetClass = 'top-[113px] sm:top-[84px]',
 }: AsciiBootLoaderProps) {
   const progressRef = useRef(0);
   const pctLabelRef = useRef<HTMLSpanElement | null>(null);
@@ -257,8 +257,8 @@ export function AsciiBootLoader({
     let fontsDone = false;
     let rafId = 0;
     const start = performance.now();
-    const minDurationMs = 750;
-    const maxDurationMs = 1150;
+    const minDurationMs = 950;
+    const maxDurationMs = 1350;
 
     if (document.fonts && document.fonts.ready) {
       void document.fonts.ready.then(() => {
@@ -314,8 +314,8 @@ export function AsciiBootLoader({
       role="status"
       aria-live="polite"
       aria-label="Loading Guts Boxing and MMA"
-      className={`fixed inset-x-0 bottom-0 ${topOffsetClass} z-[65] flex flex-col justify-between p-5 sm:p-8 md:p-10 border-t transition-opacity duration-250 ease-out ${
-        visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+      className={`fixed inset-x-0 bottom-0 ${topOffsetClass} z-[65] flex flex-col justify-between p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-8 md:p-10 border-t overscroll-none transition-opacity duration-250 ease-out ${
+        visible ? 'opacity-100 pointer-events-auto touch-none' : 'opacity-0 pointer-events-none'
       }`}
       style={{
         backgroundColor: '#0E0D0C',
@@ -325,21 +325,21 @@ export function AsciiBootLoader({
     >
       {/* Top Architectural Telemetry Strip */}
       <div
-        className="flex items-center justify-between gap-4 pb-3.5 border-b font-mono-tech"
+        className="flex items-center justify-between gap-2 sm:gap-4 pb-3 border-b font-mono-tech text-[10px] sm:text-[11.5px]"
         style={{ borderColor: 'rgba(244, 241, 234, 0.12)', color: '#9A948C' }}
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 min-w-0">
           <img
             src="/images/guts-logo.webp"
             alt="Guts Fight Club crest"
             width={24}
             height={24}
-            className="w-6 h-6 rounded-full object-cover shrink-0"
+            className="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover shrink-0"
           />
-          <span style={{ color: '#F4F1EA' }}>GUTS FIGHT CLUB</span>
-          <span className="hidden sm:inline">· NO GUTS NO GLORY · SAKET</span>
+          <span className="truncate" style={{ color: '#F4F1EA' }}>GUTS FIGHT CLUB</span>
+          <span className="hidden sm:inline whitespace-nowrap">· NO GUTS NO GLORY · SAKET</span>
         </div>
-        <span>28.5186° N, 77.2006° E</span>
+        <span className="shrink-0 whitespace-nowrap">28.5186° N, 77.2006° E</span>
       </div>
 
       {/* Centered ASCII Hands Canvas */}

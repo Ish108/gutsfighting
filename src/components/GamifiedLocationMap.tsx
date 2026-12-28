@@ -15,6 +15,7 @@ interface TacticalStage {
   label: string;
   center: [number, number];
   zoom: number;
+  mobileZoom: number;
   pitch: number;
   bearing: number;
   altitudeLabel: string;
@@ -32,6 +33,7 @@ const STAGES: TacticalStage[] = [
     label: 'INDIA',
     center: INDIA_ORIGIN,
     zoom: 3.85,
+    mobileZoom: 3.15,
     pitch: 0,
     bearing: 0,
     altitudeLabel: '3,200 KM ORBIT',
@@ -43,6 +45,7 @@ const STAGES: TacticalStage[] = [
     label: 'DELHI NCR',
     center: [77.209, 28.6139],
     zoom: 7.2,
+    mobileZoom: 6.5,
     pitch: 34,
     bearing: -10,
     altitudeLabel: '180 KM DESCENT',
@@ -54,6 +57,7 @@ const STAGES: TacticalStage[] = [
     label: 'SAKET',
     center: [77.2015, 28.5206],
     zoom: 12.1,
+    mobileZoom: 11.4,
     pitch: 46,
     bearing: -18,
     altitudeLabel: '12 KM APPROACH',
@@ -65,6 +69,7 @@ const STAGES: TacticalStage[] = [
     label: 'CHAMPA GALI',
     center: CLUB_COORDS,
     zoom: 16.2,
+    mobileZoom: 15.6,
     pitch: 54,
     bearing: -24,
     altitudeLabel: '140M · TARGET LOCKED',
@@ -74,6 +79,13 @@ const STAGES: TacticalStage[] = [
 
 const DARK_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
 const FALLBACK_STYLE = 'https://demotiles.maplibre.org/style.json';
+
+function getStageZoom(stage: TacticalStage): number {
+  if (typeof window !== 'undefined' && window.innerWidth < 640) {
+    return stage.mobileZoom;
+  }
+  return stage.zoom;
+}
 
 export function GamifiedLocationMap() {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -85,6 +97,7 @@ export function GamifiedLocationMap() {
 
   const [activeStage, setActiveStage] = useState<number>(0);
   const [mapReady, setMapReady] = useState<boolean>(false);
+  const [webglFailed, setWebglFailed] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [isFlying, setIsFlying] = useState<boolean>(false);
 
@@ -102,11 +115,12 @@ export function GamifiedLocationMap() {
     setActiveStage(stageIndex);
     setIsFlying(stageIndex < 3);
 
+    const targetZoom = getStageZoom(st);
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
       map.jumpTo({
         center: st.center,
-        zoom: st.zoom,
+        zoom: targetZoom,
         pitch: st.pitch,
         bearing: st.bearing,
       });
@@ -117,7 +131,7 @@ export function GamifiedLocationMap() {
     try {
       map.flyTo({
         center: st.center,
-        zoom: st.zoom,
+        zoom: targetZoom,
         pitch: st.pitch,
         bearing: st.bearing,
         duration,
@@ -126,7 +140,7 @@ export function GamifiedLocationMap() {
     } catch {
       map.jumpTo({
         center: st.center,
-        zoom: st.zoom,
+        zoom: targetZoom,
         pitch: st.pitch,
         bearing: st.bearing,
       });
@@ -146,7 +160,7 @@ export function GamifiedLocationMap() {
       setIsFlying(false);
       map.jumpTo({
         center: target.center,
-        zoom: target.zoom,
+        zoom: getStageZoom(target),
         pitch: target.pitch,
         bearing: target.bearing,
       });
@@ -158,7 +172,7 @@ export function GamifiedLocationMap() {
     setIsFlying(true);
     map.jumpTo({
       center: STAGES[0].center,
-      zoom: STAGES[0].zoom,
+      zoom: getStageZoom(STAGES[0]),
       pitch: STAGES[0].pitch,
       bearing: STAGES[0].bearing,
     });
@@ -181,22 +195,34 @@ export function GamifiedLocationMap() {
 
     let cancelled = false;
     let fallbackApplied = false;
+    let map: maplibregl.Map;
 
-    const map = new maplibregl.Map({
-      container,
-      style: DARK_STYLE,
-      center: INDIA_ORIGIN,
-      zoom: 3.85,
-      pitch: 0,
-      bearing: 0,
-      scrollZoom: false, // Prevents hijacking vertical page scroll
-      attributionControl: false,
-    });
+    try {
+      map = new maplibregl.Map({
+        container,
+        style: DARK_STYLE,
+        center: INDIA_ORIGIN,
+        zoom: getStageZoom(STAGES[0]),
+        pitch: 0,
+        bearing: 0,
+        scrollZoom: false, // Prevents hijacking desktop wheel scroll
+        cooperativeGestures: true, // Prevents 1-finger touch scroll hijacking on mobile/tablet
+        touchZoomRotate: true,
+        touchPitch: true,
+        attributionControl: false,
+      });
+    } catch {
+      setWebglFailed(true);
+      setActiveStage(3);
+      return;
+    }
 
     mapRef.current = map;
 
-    const ro = new ResizeObserver(() => map.resize());
+    const handleResize = () => map.resize();
+    const ro = new ResizeObserver(handleResize);
     ro.observe(container);
+    window.addEventListener('orientationchange', handleResize);
 
     const setupTacticalLayers = () => {
       if (cancelled) return;
@@ -289,10 +315,10 @@ export function GamifiedLocationMap() {
       setMapReady(true);
       mapReadyRef.current = true;
 
-      if (wrapperRef.current) {
-        const rect = wrapperRef.current.getBoundingClientRect();
+      if (mapContainerRef.current) {
+        const rect = mapContainerRef.current.getBoundingClientRect();
         if (
-          rect.top < window.innerHeight * 0.85 &&
+          rect.top < window.innerHeight * 0.9 &&
           rect.bottom > 0 &&
           !hasAutoDroppedRef.current
         ) {
@@ -317,6 +343,7 @@ export function GamifiedLocationMap() {
 
     return () => {
       cancelled = true;
+      window.removeEventListener('orientationchange', handleResize);
       ro.disconnect();
       clearTimers();
       map.remove();
@@ -325,9 +352,9 @@ export function GamifiedLocationMap() {
     };
   }, [clearTimers, runGamifiedDropSequence]);
 
-  // Auto-trigger 4-stage drop once when user scrolls down to the Map section
+  // Auto-trigger 4-stage drop once when user scrolls down to the Map viewport (works across mobile portrait, landscape & desktop)
   useEffect(() => {
-    const el = wrapperRef.current;
+    const el = mapContainerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
 
     const io = new IntersectionObserver(
@@ -337,7 +364,7 @@ export function GamifiedLocationMap() {
           runGamifiedDropSequence();
         }
       },
-      { threshold: 0.3 },
+      { threshold: 0.2 },
     );
 
     io.observe(el);
@@ -366,13 +393,13 @@ export function GamifiedLocationMap() {
   const currentStage = STAGES[activeStage] || STAGES[0];
 
   return (
-    <div ref={wrapperRef} className="w-full flex flex-col gap-4">
-      {/* 1. Stage Checkpoints Bar + Replay Button */}
+    <div ref={wrapperRef} className="w-full flex flex-col gap-3.5 sm:gap-4">
+      {/* 1. Stage Checkpoints Bar + Replay Button (2x2 thumb grid on mobile, inline on sm+) */}
       <div
-        className="flex flex-wrap items-center justify-between gap-2.5 border p-2.5 sm:p-3"
+        className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 border p-2.5 sm:p-3"
         style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--line)' }}
       >
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
           {STAGES.map((stage, idx) => {
             const active = activeStage === idx;
             const passed = activeStage > idx;
@@ -386,21 +413,26 @@ export function GamifiedLocationMap() {
                   flyToStage(idx, 1250);
                 }}
                 aria-pressed={active}
-                className="font-mono-tech flex items-center gap-1.5 border px-2.5 py-1.5 text-[11px] tracking-[0.14em] uppercase transition-colors duration-200 cursor-pointer"
+                className="font-mono-tech flex items-center justify-center sm:justify-start gap-1.5 border px-2.5 min-h-[40px] sm:min-h-[34px] text-[10.5px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.14em] uppercase transition-colors duration-200 cursor-pointer"
                 style={{
                   borderColor: active
                     ? 'var(--accent)'
                     : passed
                       ? 'var(--line-strong)'
-                      : 'transparent',
+                      : 'var(--line)',
                   backgroundColor: active ? 'var(--surface-elevated)' : 'transparent',
                   color: active ? 'var(--ink)' : passed ? 'var(--brass)' : 'var(--muted)',
                 }}
               >
-                <span style={{ color: active ? 'var(--accent-text)' : 'inherit', opacity: active ? 1 : 0.65 }}>
+                <span
+                  style={{
+                    color: active ? 'var(--accent-text)' : 'inherit',
+                    opacity: active ? 1 : 0.7,
+                  }}
+                >
                   {stage.code}
                 </span>
-                <span>{stage.label}</span>
+                <span className="truncate">{stage.label}</span>
               </button>
             );
           })}
@@ -412,7 +444,7 @@ export function GamifiedLocationMap() {
             haptics.tick();
             runGamifiedDropSequence();
           }}
-          className="font-mono-tech inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] tracking-[0.14em] uppercase transition-opacity duration-200 hover:opacity-85 cursor-pointer"
+          className="font-mono-tech inline-flex w-full sm:w-auto items-center justify-center gap-1.5 border px-3 min-h-[40px] sm:min-h-[34px] text-[11px] tracking-[0.14em] uppercase transition-opacity duration-200 hover:opacity-85 cursor-pointer"
           style={{
             borderColor: 'var(--line-strong)',
             backgroundColor: 'var(--surface-elevated)',
@@ -432,17 +464,32 @@ export function GamifiedLocationMap() {
           backgroundColor: '#0E0D0C',
         }}
       >
-        <div ref={mapContainerRef} className="h-full w-full" />
+        {webglFailed ? (
+          <div className="h-full w-full flex flex-col items-center justify-center text-center p-6 space-y-3">
+            <span className="font-mono-tech text-[10px]" style={{ color: 'var(--accent-text)' }}>
+              SOUTH DELHI SECTOR · 28.5186° N, 77.1972° E
+            </span>
+            <p className="font-display text-2xl sm:text-3xl m-0" style={{ color: 'var(--ink)' }}>
+              Sultan Sadan, 276 Westend Marg
+            </p>
+            <p className="text-xs sm:text-sm max-w-sm m-0" style={{ color: 'var(--muted)' }}>
+              Champa Gali, Saket · 4 minutes from Saket Metro Gate 2. Tap below to open turn-by-turn
+              directions.
+            </p>
+          </div>
+        ) : (
+          <div ref={mapContainerRef} className="h-full w-full" />
+        )}
 
         {/* Dead-Center Crosshair & Radar Ping */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="relative flex h-24 w-24 items-center justify-center">
+          <div className="relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center">
             <div
               className="radar-ping absolute inset-2 rounded-full border"
               style={{ borderColor: 'var(--accent)' }}
             />
             <div
-              className="absolute inset-5 rounded-full border"
+              className="absolute inset-4 sm:inset-5 rounded-full border"
               style={{ borderColor: 'var(--line-strong)' }}
             />
             <div
@@ -453,19 +500,19 @@ export function GamifiedLocationMap() {
               }}
             />
             <span
-              className="absolute top-0 left-0 h-3 w-3 border-t border-l"
+              className="absolute top-0 left-0 h-2.5 w-2.5 sm:h-3 sm:w-3 border-t border-l"
               style={{ borderColor: 'var(--brass)' }}
             />
             <span
-              className="absolute top-0 right-0 h-3 w-3 border-t border-r"
+              className="absolute top-0 right-0 h-2.5 w-2.5 sm:h-3 sm:w-3 border-t border-r"
               style={{ borderColor: 'var(--brass)' }}
             />
             <span
-              className="absolute bottom-0 left-0 h-3 w-3 border-b border-l"
+              className="absolute bottom-0 left-0 h-2.5 w-2.5 sm:h-3 sm:w-3 border-b border-l"
               style={{ borderColor: 'var(--brass)' }}
             />
             <span
-              className="absolute right-0 bottom-0 h-3 w-3 border-r border-b"
+              className="absolute right-0 bottom-0 h-2.5 w-2.5 sm:h-3 sm:w-3 border-r border-b"
               style={{ borderColor: 'var(--brass)' }}
             />
           </div>
@@ -473,21 +520,21 @@ export function GamifiedLocationMap() {
 
         {/* Top-Left Live Altitude & Status HUD */}
         <div
-          className="pointer-events-none absolute top-3 left-3 max-w-[88%] sm:max-w-[72%] border px-3 py-2"
+          className="pointer-events-none absolute top-2.5 left-2.5 sm:top-3 sm:left-3 max-w-[calc(100%-20px)] sm:max-w-[72%] border px-2.5 py-1.5 sm:px-3 sm:py-2"
           style={{
             backgroundColor: 'rgba(17, 16, 15, 0.9)',
             borderColor: 'var(--line-strong)',
           }}
         >
           <div
-            className="font-mono-tech flex items-center gap-2 text-[10px] tracking-[0.18em] uppercase"
+            className="font-mono-tech flex items-center gap-1.5 sm:gap-2 text-[9.5px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.18em] uppercase"
             style={{ color: 'var(--brass)' }}
           >
-            <Compass className={`h-3.5 w-3.5 shrink-0 ${isFlying ? 'animate-spin' : ''}`} />
+            <Compass className={`h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0 ${isFlying ? 'animate-spin' : ''}`} />
             <span>{currentStage.altitudeLabel}</span>
           </div>
           <p
-            className="font-mono-tech mt-1 text-[11px] tracking-[0.08em] m-0"
+            className="font-mono-tech mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] tracking-[0.06em] sm:tracking-[0.08em] leading-snug m-0"
             style={{ color: 'var(--ink)' }}
           >
             {currentStage.statusText}
@@ -496,19 +543,24 @@ export function GamifiedLocationMap() {
 
         {/* Bottom-Right GPS Coordinate Pill */}
         <div
-          className="pointer-events-none absolute right-3 bottom-3 border px-3 py-1.5"
+          className="pointer-events-none absolute right-2.5 bottom-2.5 sm:right-3 sm:bottom-3 max-w-[calc(100%-20px)] border px-2.5 py-1 sm:px-3 sm:py-1.5"
           style={{
             backgroundColor: 'rgba(17, 16, 15, 0.9)',
             borderColor: 'var(--line)',
           }}
         >
           <span
-            className="font-mono-tech text-[10px] tracking-[0.16em]"
+            className="font-mono-tech text-[9.5px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.16em] whitespace-nowrap"
             style={{ color: 'var(--muted)' }}
           >
             28.5186° N · 77.1972° E ·{' '}
-            <strong style={{ color: mapReady ? 'var(--accent-text)' : 'var(--brass)', fontWeight: 500 }}>
-              {mapReady ? 'LIVE VECTOR' : 'INITIALIZING'}
+            <strong
+              style={{
+                color: mapReady ? 'var(--accent-text)' : 'var(--brass)',
+                fontWeight: 500,
+              }}
+            >
+              {webglFailed ? 'STATIC SECTOR' : mapReady ? 'LIVE VECTOR' : 'INITIALIZING'}
             </strong>
           </span>
         </div>
@@ -521,7 +573,7 @@ export function GamifiedLocationMap() {
       >
         <div className="text-left space-y-1.5">
           <div
-            className="font-mono-tech flex items-center gap-2 text-[11px] tracking-[0.18em] uppercase"
+            className="font-mono-tech flex items-center gap-2 text-[10.5px] sm:text-[11px] tracking-[0.16em] uppercase"
             style={{ color: 'var(--brass)' }}
           >
             <Navigation className="h-3.5 w-3.5 shrink-0" />
@@ -535,11 +587,11 @@ export function GamifiedLocationMap() {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row lg:flex-col gap-2 sm:min-w-[225px]">
+        <div className="flex flex-col gap-2 sm:min-w-[225px]">
           <button
             type="button"
             onClick={handleCopyAddress}
-            className="font-mono-tech inline-flex items-center justify-center gap-2 border px-4 py-2.5 text-[11px] font-medium tracking-[0.14em] uppercase transition-opacity duration-200 hover:opacity-90 cursor-pointer"
+            className="font-mono-tech inline-flex w-full items-center justify-center gap-2 border px-4 min-h-[44px] text-[11px] font-medium tracking-[0.14em] uppercase transition-opacity duration-200 hover:opacity-90 cursor-pointer"
             style={{
               backgroundColor: 'var(--accent)',
               color: '#F4F1EA',
@@ -563,7 +615,7 @@ export function GamifiedLocationMap() {
             href={CLUB_META.mapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono-tech inline-flex items-center justify-center gap-2 border px-4 py-2 text-[11px] tracking-[0.14em] uppercase transition-opacity duration-200 hover:opacity-85"
+            className="font-mono-tech inline-flex w-full items-center justify-center gap-2 border px-4 min-h-[44px] text-[11px] tracking-[0.14em] uppercase transition-opacity duration-200 hover:opacity-85"
             style={{
               borderColor: 'var(--line-strong)',
               color: 'var(--ink)',
@@ -587,10 +639,10 @@ export function GamifiedLocationMapSection() {
     <section
       id="location-map"
       aria-label="Interactive 3D tactical map of Guts Fight Club in Champa Gali, Saket"
-      className="py-20 sm:py-28 hairline-b"
+      className="py-16 sm:py-24 lg:py-28 hairline-b"
       style={{ backgroundColor: 'var(--bg)' }}
     >
-      <div className="guts-wrap space-y-10">
+      <div className="guts-wrap space-y-8 sm:space-y-10">
         {/* Chapter Header */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -606,16 +658,16 @@ export function GamifiedLocationMapSection() {
         </div>
 
         {/* Section Intro */}
-        <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+        <div className="grid gap-3.5 sm:gap-4 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <h2
-            className="font-display text-[clamp(2.3rem,4.6vw,3.8rem)] leading-[1.0] m-0"
+            className="font-display text-[clamp(2.2rem,4.6vw,3.8rem)] leading-[1.0] m-0"
             style={{ color: 'var(--ink)' }}
           >
             Champa Gali, New Delhi.
           </h2>
           <p className="text-sm sm:text-base leading-relaxed m-0" style={{ color: 'var(--muted)' }}>
             Four minutes from Saket Metro Gate 2 on Westend Marg. Watch the 4-stage 3D drop from
-            India orbit straight onto Sultan Sadan, or click any checkpoint below to inspect the
+            India orbit straight onto Sultan Sadan, or tap any checkpoint below to inspect the
             corridor.
           </p>
         </div>
