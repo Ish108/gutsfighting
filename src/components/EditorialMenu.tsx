@@ -42,11 +42,11 @@ export function EditorialMenu({
         <div className="flex items-center justify-between pb-5 hairline-b">
           <span className="inline-flex items-center gap-2.5 font-mono-tech" style={{ color: 'var(--muted)' }}>
             <img
-              src="/images/guts-logo.webp"
-              alt="Guts Fight Club logo"
+              src="/images/guts-icon.webp"
+              alt="Guts Fight Club monogram"
               width={24}
               height={24}
-              className="w-6 h-6 rounded-full object-cover shrink-0"
+              className="w-6 h-6 object-contain shrink-0"
             />
             <span>INDEX.TXT · GUTS FIGHT CLUB</span>
           </span>

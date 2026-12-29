@@ -70,17 +70,17 @@ export function ContactFooterSection({
         {/* Architectural Footer Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-4 space-y-2.5">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
               <img
-                src="/images/guts-logo.webp"
-                alt="Guts Fight Club logo"
-                width={32}
+                src="/images/guts-wordmark.webp"
+                alt="GUTS Fight Club"
+                width={88}
                 height={32}
                 loading="lazy"
-                className="w-8 h-8 rounded-full object-cover shrink-0"
+                className="h-7 w-auto object-contain shrink-0"
               />
-              <div className="font-mono text-[13px] font-medium tracking-[0.18em] uppercase">
-                GUTS FIGHT CLUB · BOXING &amp; MMA
+              <div className="font-mono text-[11px] font-medium tracking-[0.16em] uppercase" style={{ color: 'var(--muted)' }}>
+                FIGHT CLUB · BOXING &amp; MMA
               </div>
             </div>
             <a

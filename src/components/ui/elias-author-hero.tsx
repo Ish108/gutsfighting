@@ -122,7 +122,7 @@ type Overrides<T> = { [K in keyof T]?: T[K] extends object ? Partial<T[K]> : T[K
 
 export interface EliasProps {
   /** Wordmark in the navbar and where it links. Default: empty */
-  brand?: { name: string; href: string; logoSrc?: string }
+  brand?: { name: string; href: string; logoSrc?: string; wordmarkSrc?: string }
   /** Navbar links: the first group sits left of the wordmark, the second to its right. Default: none */
   navLinks?: { left: EliasNavItem[]; right: EliasNavItem[] }
   /** The navbar's call-to-action button. Default: not shown */
@@ -194,7 +194,7 @@ const MEDIA = {
 }
 
 interface EliasContextValue {
-  BRAND: { name: string; href: string; logoSrc?: string }
+  BRAND: { name: string; href: string; logoSrc?: string; wordmarkSrc?: string }
   NAV_LINKS: { left: EliasNavItem[]; right: EliasNavItem[] }
   NAV_CTA: { label: string; href: string; onClick?: () => void } | undefined
   NAV_STATUS: { label: string; detail: string }
@@ -739,16 +739,28 @@ const HeroNavbar = () => {
             animate={started ? { transform: 'translateY(0%)' } : undefined}
             transition={reveal(reduceMotion, MOTION.delays.nav, 0.9)}
           >
-            {BRAND.logoSrc && (
+            {BRAND.wordmarkSrc ? (
               <img
-                src={BRAND.logoSrc}
-                alt=''
-                width={34}
-                height={34}
-                className='w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover shrink-0'
+                src={BRAND.wordmarkSrc}
+                alt={BRAND.name}
+                width={104}
+                height={38}
+                className='h-7 sm:h-8 w-auto object-contain block shrink-0'
               />
+            ) : (
+              <>
+                {BRAND.logoSrc && (
+                  <img
+                    src={BRAND.logoSrc}
+                    alt=''
+                    width={34}
+                    height={34}
+                    className='w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover shrink-0'
+                  />
+                )}
+                <span>{BRAND.name}</span>
+              </>
             )}
-            <span>{BRAND.name}</span>
           </m.span>
         </a>
 
@@ -1574,7 +1586,7 @@ const BLOCK_CSS = `
   --color-ea-muted: var(--muted, #5c5852);
   --color-ea-paper: var(--surface, #ebe6dc);
 
-  --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-ea-display: 'GutsCustomG', 'Tektur', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-ea-sans: 'Figtree', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --font-ea-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
 }
@@ -1591,7 +1603,7 @@ const BLOCK_CSS = `
   .text-ea-muted { color: var(--color-ea-muted); }
   .border-ea-accent { border-color: var(--color-ea-accent); }
   .ring-ea-page { --tw-ring-color: var(--color-ea-page); }
-  .font-ea-display { font-family: var(--font-ea-display); }
+  .font-ea-display { font-family: var(--font-ea-display); font-style: oblique 16deg; font-synthesis-style: auto; font-weight: 900; }
   .font-ea-sans { font-family: var(--font-ea-sans); }
   .font-ea-mono { font-family: var(--font-ea-mono); }
 }
@@ -1796,7 +1808,7 @@ const BLOCK_CSS = `
 .ea-ink-last { color: var(--color-ea-ink); }
 .ea-ink-portrait { filter: url(#ea-ink-duotone); }
 
-.ea-name { position: relative; display: flex; flex-direction: column; line-height: 0.8; --ea-mask-top: 0.015em; --ea-mask-bottom: 0.015em; }
+.ea-name { position: relative; display: flex; flex-direction: column; line-height: 0.8; --ea-mask-top: -0.22em; --ea-mask-bottom: -0.22em; }
 .ea-name-first, .ea-name-last { letter-spacing: 0.02em; }
 .ea-letter-mask { clip-path: inset(var(--ea-mask-top) -0.25em var(--ea-mask-bottom) -0.25em); }
 .ea-name-first { font-size: 27.4cqw; margin-left: -0.039em; }
@@ -1940,7 +1952,7 @@ const BLOCK_CSS = `
     --ea-spot: radial-gradient(circle var(--ea-spot-r, 0px) at var(--ea-spot-x, 0px) var(--ea-spot-y, 0px), #000 calc(var(--ea-spot-r, 0px) + 1px), transparent calc(var(--ea-spot-r, 0px) + 2px));
     mask-image: var(--ea-spot); -webkit-mask-image: var(--ea-spot);
   }
-  .ea-name { --ea-mask-top: 0.115em; --ea-mask-bottom: 0.115em; position: static; display: block; line-height: 1; }
+  .ea-name { --ea-mask-top: -0.22em; --ea-mask-bottom: -0.22em; position: static; display: block; line-height: 1; }
   .ea-name-first, .ea-name-last { position: absolute; white-space: nowrap; }
   .ea-name-first { top: calc(var(--ea-top) - 0.136em); left: -0.039em; margin: 0; font-size: calc(290 * var(--ea-u)); }
   .ea-name-last { top: calc(var(--ea-last-top) - 0.08em); right: -0.03em; margin: 0; font-size: calc(198 * var(--ea-u)); }

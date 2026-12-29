@@ -88,7 +88,12 @@ export function GutsEliasHero({
   return (
     <div className="relative">
       <Elias
-        brand={{ name: 'GUTS', href: '#hero', logoSrc: '/images/guts-logo.webp' }}
+        brand={{
+          name: 'GUTS',
+          href: '#hero',
+          logoSrc: '/images/guts-logo.webp',
+          wordmarkSrc: '/images/guts-wordmark.webp',
+        }}
         navLinks={{
           left: [
             { label: 'Programs', href: '#disciplines', active: true },

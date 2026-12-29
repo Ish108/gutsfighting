@@ -54,15 +54,12 @@ export function TopHud({
           aria-label="Guts Fight Club — Return to top"
         >
           <img
-            src="/images/guts-logo.webp"
-            alt="Guts Fight Club crest"
-            width={26}
-            height={26}
-            className="w-[26px] h-[26px] rounded-full object-cover shrink-0"
+            src="/images/guts-wordmark.webp"
+            alt="GUTS"
+            width={74}
+            height={27}
+            className="h-[22px] w-auto object-contain shrink-0"
           />
-          <span className="font-mono text-[13px] font-medium tracking-[0.18em] uppercase">
-            GUTS
-          </span>
           <span className="hidden 2xl:inline font-mono-tech" style={{ color: 'var(--muted)' }}>
             Boxing &amp; MMA · Saket
           </span>

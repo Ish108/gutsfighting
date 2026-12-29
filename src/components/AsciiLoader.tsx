@@ -330,11 +330,11 @@ export function AsciiBootLoader({
       >
         <div className="flex items-center gap-2 min-w-0">
           <img
-            src="/images/guts-logo.webp"
-            alt="Guts Fight Club crest"
+            src="/images/guts-icon.webp"
+            alt="Guts Fight Club monogram"
             width={24}
             height={24}
-            className="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover shrink-0"
+            className="w-5 h-5 sm:w-6 sm:h-6 object-contain shrink-0"
           />
           <span className="truncate" style={{ color: '#F4F1EA' }}>GUTS FIGHT CLUB</span>
           <span className="hidden sm:inline whitespace-nowrap">· NO GUTS NO GLORY · SAKET</span>

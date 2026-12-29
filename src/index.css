@@ -68,8 +68,11 @@
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.03em;
-  font-weight: 400;
+  font-weight: 900;
+  font-style: oblique 16deg;
+  font-synthesis-style: auto;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
 }
 
 .font-mono-tech {
